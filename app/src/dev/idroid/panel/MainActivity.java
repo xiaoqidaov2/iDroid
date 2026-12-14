@@ -163,6 +163,10 @@ public final class MainActivity extends Activity {
         };
         Kernel.onEnd = end;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Fork: ask Android for a sustainable performance level instead of a boost that
+        // thermally cliffs minutes in (ANALYSIS.md). It caps peak clocks, so it pairs with
+        // the refresh-rate setting rather than fighting it: pacing stays the guest's.
+        if (Build.VERSION.SDK_INT >= 24) getWindow().setSustainedPerformanceMode(true);
         // The whole screen, under the system bars and around a camera cutout, as the
         // phone's own panel goes around its.
         if (Build.VERSION.SDK_INT >= 28) configureDisplayCutout();

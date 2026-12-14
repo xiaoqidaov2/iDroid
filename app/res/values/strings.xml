@@ -213,6 +213,8 @@
     <string name="settings_refresh">Refresh rate</string>
     <string name="settings_refresh_auto">Auto</string>
     <string name="settings_refresh_auto_detail">Auto: draws as fast as this screen refreshes</string>
+    <string name="settings_refresh_90">90 Hz</string>
+    <string name="settings_refresh_90_detail">90 Hz: even frame pacing when 120 Hz cannot be held</string>
     <string name="settings_refresh_60">60 Hz</string>
     <string name="settings_refresh_60_detail">60 Hz: steadier motion and less battery use</string>
     <string name="settings_refresh_30">30 Hz (low-end devices)</string>
@@ -223,6 +225,13 @@
     <string name="settings_turnip_ubwc_hint">UBWC On + Flag Hint</string>
     <string name="settings_turnip_ubwc">UBWC On</string>
     <string name="settings_turnip_sysmem">Sysmem Fallback</string>
+    <string name="settings_driver">GPU driver</string>
+    <string name="settings_driver_detail">%1$s</string>
+    <string name="settings_driver_auto">Auto (last that worked)</string>
+    <string name="settings_driver_system">System driver first</string>
+    <string name="settings_driver_turnip">Turnip first</string>
+    <string name="settings_reduce_transparency">Reduce Transparency</string>
+    <string name="settings_reduce_transparency_detail">Less Liquid Glass blur: faster, plainer</string>
     <string name="settings_feedback">Report a problem</string>
     <string name="settings_feedback_detail">On GitHub: a bug report, a question or an idea</string>
     <string name="settings_logs">Share logs</string>
