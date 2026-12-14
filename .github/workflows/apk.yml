@@ -81,7 +81,7 @@ jobs:
 
   ios:
     needs: ios-kept
-    if: needs.ios-kept.outputs.hit != 'true'
+    if: false  # fork: no xcode-27 runner; guest parts come from the official APK (below)
     runs-on: xcode-27
     timeout-minutes: 30
     env:
@@ -234,21 +234,55 @@ jobs:
       # alike, and only after `ios` passed. Kept parts that went between ios-kept's look and this
       # (GitHub drops old caches) leave no artifact to take either, and the download fails: run
       # it again.
-      - uses: actions/cache/restore@v6
-        id: kept
-        with:
-          path: build/ios
-          key: ${{ needs.ios-kept.outputs.key }}
-      - uses: actions/download-artifact@v8
-        if: steps.kept.outputs.cache-hit != 'true'
-        with:
-          name: ios
-          path: build/ios
-      - uses: actions/cache/save@v6
-        if: steps.kept.outputs.cache-hit != 'true'
-        with:
-          path: build/ios
-          key: ${{ needs.ios-kept.outputs.key }}
+      # Fork: the xcode-27 Mac runner is not available here, and our changes do not
+      # touch guest/, so take the guest parts from the official beta APK (built from
+      # the same baseline) and assemble build/ios/ios.tar in the ios job's layout.
+      - name: Guest parts from the official APK
+        run: |
+          # Extract the guest parts (what the macOS `ios` job builds) from an official
+          # tiann/iDroid APK and assemble build/ios/ios.tar in the same layout the
+          # ios job's Pack step produces. Run from the repo root.
+          set -eu
+          URL="https://github.com/tiann/iDroid/releases/download/beta/iDroid-beta.apk"
+          TMP="$(mktemp -d)"
+          trap 'rm -rf "$TMP"' EXIT
+          curl -fsSL -o "$TMP/official.apk" "$URL"
+          mkdir -p "$TMP/apk" "$TMP/build/gpu"
+          unzip -q "$TMP/official.apk" 'assets/*' -d "$TMP/apk"
+          A="$TMP/apk/assets"
+          B="$TMP/build"
+          mkdir -p "$B/camera" "$B/guest-audio" "$B/guest-audio-mac" \
+            "$B/guest-installer/share" "$B/guest-dns" "$B/guest-location" \
+            "$B/gpu/bundle" "$B/gpu/bundle-watch" "$B/gpu/bundle-mac"
+          cp "$A/camera/ISP.mediacapture" "$B/camera/"
+          cp -R "$A/audio/iDroidAudio.driver" "$B/guest-audio/"
+          cp -R "$A/audio-mac/iDroidAudio.driver" "$B/guest-audio-mac/"
+          cp "$A/daemons/idroid-installd" "$B/guest-installer/"
+          cp -R "$A/share/Payload" "$B/guest-installer/share/"
+          cp "$A/daemons/idroid-dns" "$B/guest-dns/"
+          cp "$A/daemons-mac/idroid-dns" "$B/guest-dns/idroid-dns-mac"
+          cp "$A/daemons/idroid-location" "$B/guest-location/"
+          cp -R "$A/gpu/reims-graphics.bundle" "$B/gpu/bundle/"
+          cp -R "$A/gpu-watch/reims-graphics.bundle" "$B/gpu/bundle-watch/"
+          cp -R "$A/gpu-mac/reims-graphics.bundle" "$B/gpu/bundle-mac/"
+          # zip keeps the modes the APK was packed with; make sure the guest
+          # executables are executable in the tar regardless.
+          chmod +x "$B/guest-installer/idroid-installd" "$B/guest-dns/idroid-dns" \
+            "$B/guest-dns/idroid-dns-mac" "$B/guest-location/idroid-location" \
+            "$B/guest-audio/iDroidAudio.driver/iDroidAudio" \
+            "$B/guest-audio-mac/iDroidAudio.driver/Contents/MacOS/iDroidAudio" \
+            "$B/gpu/bundle/reims-graphics.bundle/reims-graphics" \
+            "$B/gpu/bundle-watch/reims-graphics.bundle/reims-graphics" \
+            "$B/gpu/bundle-mac/reims-graphics.bundle/Contents/MacOS/reims-graphics" \
+            "$B/guest-installer/share/Payload/Install.app/Install" \
+            "$B/guest-installer/share/Payload/Install.app/PlugIns/Share.appex/Share"
+          mkdir -p build/ios
+          tar -cf build/ios/ios.tar -C "$B" camera guest-audio guest-audio-mac \
+            guest-installer guest-dns guest-location \
+            gpu/bundle/reims-graphics.bundle gpu/bundle-watch/reims-graphics.bundle \
+            gpu/bundle-mac/reims-graphics.bundle
+          ls -l build/ios
+          tar -tf build/ios/ios.tar | cut -d/ -f1-3 | sort -u
       - name: Camera provider, speaker driver, IPA installer, DNS bridge and Metal bundles (from ios)
         run: |
           tar -xf build/ios/ios.tar -C build
