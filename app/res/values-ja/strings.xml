@@ -283,4 +283,13 @@
     <string name="running_channel">システム実行中</string>
     <string name="running_title">iOS を実行中</string>
     <string name="running_text">通知やタイマーが動作し続けるよう、バックグラウンドで実行を維持しています。</string>
+    <string name="settings_refresh_90">90 Hz</string>
+    <string name="settings_refresh_90_detail">90 Hz: even frame pacing when 120 Hz cannot be held</string>
+    <string name="settings_driver">GPU driver</string>
+    <string name="settings_driver_detail">%1$s</string>
+    <string name="settings_driver_auto">Auto (last that worked)</string>
+    <string name="settings_driver_system">System driver first</string>
+    <string name="settings_driver_turnip">Turnip first</string>
+    <string name="settings_reduce_transparency">Reduce Transparency</string>
+    <string name="settings_reduce_transparency_detail">Less Liquid Glass blur: faster, plainer</string>
 </resources>

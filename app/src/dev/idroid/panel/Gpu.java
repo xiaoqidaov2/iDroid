@@ -91,6 +91,36 @@ final class Gpu {
     }
 
     /**
+     * Which driver the host tries first, where the package carries a Mesa driver: this
+     * fork's switch for the Winlator-style experiment (ANALYSIS.md). Auto keeps upstream
+     * behaviour (the last driver that worked first, then the rest); System and Turnip name
+     * the first, and the others stay as fallback, so a wrong choice costs a slower start,
+     * not a boot without the GPU.
+     */
+    enum DriverMode {
+        AUTO(R.string.settings_driver_auto),
+        SYSTEM(R.string.settings_driver_system),
+        TURNIP(R.string.settings_driver_turnip);
+
+        private static final String PREF = "gpu_driver";
+        final int label;
+
+        DriverMode(int label) {
+            this.label = label;
+        }
+
+        static DriverMode current(Context c) {
+            String saved = c.getSharedPreferences("panel", Context.MODE_PRIVATE).getString(PREF, AUTO.name());
+            try { return valueOf(saved); }
+            catch (IllegalArgumentException e) { return AUTO; }
+        }
+
+        void save(Context c) {
+            c.getSharedPreferences("panel", Context.MODE_PRIVATE).edit().putString(PREF, name()).apply();
+        }
+    }
+
+    /**
      * Starts the host and returns ikernel's options for a boot that draws with it; none
      * where there is no host to start (a package built without it, a file `no-gpu` beside
      * the root, a GPU the library does not take): iOS then draws on the CPU. The driver the
@@ -274,13 +304,22 @@ final class Gpu {
     /**
      * The drivers to try, in order: the device's own first, then bundled Mesa drivers
      * (Turnip, PanVK); whichever last succeeded with this package and system (or Turnip
-     * when macOS lost the system GPU early) goes first.
+     * when macOS lost the system GPU early) goes first. The fork's DriverMode setting
+     * overrides the head of the order when it names a driver the package carries.
      */
     private static List<Driver> drivers(Context c, File home) {
         List<Driver> available = new ArrayList<>();
         available.add(Driver.SYSTEM);
         if (hasDriver(c, Driver.TURNIP)) available.add(Driver.TURNIP);
         if (hasDriver(c, Driver.PANVK)) available.add(Driver.PANVK);
+        DriverMode mode = DriverMode.current(c);
+        Driver named = mode == DriverMode.SYSTEM ? Driver.SYSTEM
+                : mode == DriverMode.TURNIP ? Driver.TURNIP : null;
+        if (named != null && available.contains(named)) {
+            available.remove(named);
+            available.add(0, named);
+            return available;
+        }
         if (home != null) {
             String currentStamp = stamp(c);
             if (available.contains(Driver.TURNIP) && preferTurnip(home, currentStamp, Device.current(c))) {
@@ -488,6 +527,7 @@ final class Gpu {
      */
     enum RefreshMode {
         AUTO(R.string.settings_refresh_auto, R.string.settings_refresh_auto_detail, 0),
+        HZ90(R.string.settings_refresh_90, R.string.settings_refresh_90_detail, 90),
         HZ60(R.string.settings_refresh_60, R.string.settings_refresh_60_detail, 60),
         HZ30(R.string.settings_refresh_30, R.string.settings_refresh_30_detail, 30);
 

@@ -211,6 +211,8 @@
     <string name="settings_refresh">刷新率</string>
     <string name="settings_refresh_auto">自动</string>
     <string name="settings_refresh_auto_detail">自动：按此屏幕的刷新率绘制</string>
+    <string name="settings_refresh_90">90 Hz</string>
+    <string name="settings_refresh_90_detail">90 Hz：撑不住 120 Hz 时帧间隔更均匀</string>
     <string name="settings_refresh_60">60 Hz</string>
     <string name="settings_refresh_60_detail">60 Hz：画面更平稳，也更省电</string>
     <string name="settings_refresh_30">30 Hz（低配设备）</string>
@@ -221,6 +223,13 @@
     <string name="settings_turnip_ubwc_hint">启用 UBWC 和标志提示</string>
     <string name="settings_turnip_ubwc">启用 UBWC</string>
     <string name="settings_turnip_sysmem">系统内存回退模式</string>
+    <string name="settings_driver">GPU 驱动</string>
+    <string name="settings_driver_detail">%1$s · 下次启动时生效</string>
+    <string name="settings_driver_auto">自动（上次成功的优先）</string>
+    <string name="settings_driver_system">系统驱动优先</string>
+    <string name="settings_driver_turnip">Turnip 优先</string>
+    <string name="settings_reduce_transparency">降低透明度</string>
+    <string name="settings_reduce_transparency_detail">减少液态玻璃模糊：更快，画面更素</string>
     <string name="settings_feedback">反馈问题</string>
     <string name="settings_feedback_detail">在 GitHub 上提交：问题报告、提问或建议</string>
     <string name="settings_logs">分享日志</string>

@@ -86,9 +86,12 @@ final class Locales {
         }
     }
 
+    /** The panel setting for iOS's Reduce Transparency; read when the guest starts. */
+    static final String REDUCE_TRANSPARENCY = "reduce_transparency";
+
     /**
      * Android's font size, "Remove animations" (or animations scaled to off) and bold text, as
-     * iOS's Text Size, Reduce Motion and Bold Text.
+     * iOS's Text Size, Reduce Motion and Bold Text; the fork's Reduce Transparency switch.
      */
     private static void accessibility(Context c, List<String> cmd) {
         cmd.add("-textsize");
@@ -97,6 +100,8 @@ final class Locales {
         float animations = android.provider.Settings.Global.getFloat(cr, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
         cmd.add("-reducemotion");
         cmd.add(animations == 0f ? "yes" : "no");
+        cmd.add("-reducetransparency");
+        cmd.add(c.getSharedPreferences("panel", Context.MODE_PRIVATE).getBoolean(REDUCE_TRANSPARENCY, false) ? "yes" : "no");
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             int weight = c.getResources().getConfiguration().fontWeightAdjustment;
             if (weight != Configuration.FONT_WEIGHT_ADJUSTMENT_UNDEFINED) {
